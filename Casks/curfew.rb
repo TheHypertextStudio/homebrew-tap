@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 cask "curfew" do
-  version "0.0.27"
-  sha256 "a99868e3283b23e3e9a9aaffe56eea6ffa59fe768c843d53fdf0cb8bf2ff0ad1"
+  version "0.1.0"
+  sha256 "7c7b8befe85051f4b4955e5f28eb0d2c64bdbb8ea8d5f8ccfddf86c0e97bb210"
 
   url "https://github.com/TheHypertextStudio/curfew/releases/download/v#{version}/Curfew-v#{version}.dmg"
   name "Curfew"
