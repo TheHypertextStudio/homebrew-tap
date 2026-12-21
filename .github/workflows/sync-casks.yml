@@ -1,0 +1,59 @@
+name: Sync released casks
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sync-casks
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: sync
+        run: |
+          node scripts/sync-casks.mjs --apply
+          if [ -n "$(git status --porcelain Casks/)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+  verify-and-push:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: macos-26
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+      - run: node scripts/sync-casks.mjs --apply
+      - run: node --test scripts/*.test.mjs
+      - run: brew style Casks/*.rb
+      - run: node scripts/validate-release.mjs
+      - name: Commit and push verified cask updates
+        run: |
+          if [ -z "$(git status --porcelain Casks/)" ]; then
+            echo "No cask changes remain."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/*.rb
+          git commit -m "chore(casks): Sync released casks"
+          git push origin HEAD:main
