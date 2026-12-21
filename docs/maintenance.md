@@ -4,7 +4,15 @@ Studio maintainers publish only approved, stable public app releases here. End u
 
 The Curfew cask, release updater, unit tests, and native artifact tests come from the Curfew repository. The import hashes in `docs/upstream.json` identify the exact source bytes. Do not change a version or checksum by hand.
 
-Run the **Update Curfew release** workflow after the app release has passed its own acceptance. The updater verifies public release metadata and the downloaded canonical DMG before exporting a reviewed patch artifact. The Studio organization prohibits Actions from creating pull requests. No personal token is stored in CI. The workflow therefore exports the verified patch; the maintainer command below completes the ordinary pull request using the operator's native `gh` login. A repeated update with the same artifact does not create a commit or rewrite the cask.
+## Automated updates (default)
+
+Direct-distribution Mac apps publish to `Casks/<product>.rb` automatically during `release-engineering` promotion. Promotion authenticates with the organization-owned `hypertext-homebrew-tap` GitHub App installed only on this repository with `contents: write` (`HOMEBREW_TAP_APP_ID` and `HOMEBREW_TAP_APP_PRIVATE_KEY` org secrets). Each promotion mints a short-lived installation token scoped strictly to `TheHypertextStudio/homebrew-tap`; no per-repository personal access tokens are created or stored.
+
+Bootstrap the shared GitHub App once per organization by running `python3.14 -m studio homebrew-auth-setup` from a checkout of `TheHypertextStudio/release-engineering`.
+
+## Manual fallback
+
+Run the **Update Curfew release** workflow only when recovering from an interrupted promotion or testing a release manually. The updater verifies public release metadata and the downloaded canonical DMG before exporting a reviewed patch artifact. The Studio organization prohibits Actions from creating pull requests. No personal token is stored in CI. The workflow therefore exports the verified patch; the maintainer command below completes the ordinary pull request using the operator's native `gh` login. A repeated update with the same artifact does not create a commit or rewrite the cask.
 
 ```sh
 node scripts/update-homebrew-cask.mjs --latest --apply
