@@ -6,7 +6,7 @@ The Curfew cask, release updater, unit tests, and native artifact tests come fro
 
 ## Automated updates (default)
 
-This repository keeps every `Casks/*.rb` pointing at a `TheHypertextStudio/*` GitHub Release up to date automatically through `.github/workflows/sync-casks.yml`. Every 15 minutes (or on manual dispatch), the workflow checks each app's latest published stable release using GitHub Actions' built-in `GITHUB_TOKEN`, downloads the canonical DMG to verify its SHA-256, runs `node --test scripts/*.test.mjs`, `brew style Casks/*.rb`, and `node scripts/validate-release.mjs` on a clean macOS runner, and pushes the verified commit to `main` via the repository ruleset's GitHub Actions bypass.
+This repository keeps every `Casks/*.rb` pointing at a `TheHypertextStudio/*` GitHub Release up to date automatically through `.github/workflows/sync-casks.yml`. Every 15 minutes (or on manual dispatch), the workflow checks each app's latest published stable release using GitHub Actions' built-in `GITHUB_TOKEN`, downloads the canonical DMG to verify its SHA-256, runs `node --test scripts/*.test.mjs`, `brew style Casks/*.rb`, and `node scripts/validate-release.mjs` on a clean macOS runner, and pushes the verified commit to `main` (main enforces linear history, no force-pushes, and no deletion, and verify.yml checks every pull request and push).
 
 Zero personal access tokens, organization secrets, or custom GitHub Apps are required. Adding a new app needs only committing its `Casks/<product>.rb` with a `https://github.com/TheHypertextStudio/<repo>/releases/download/v#{version}/...` URL.
 
